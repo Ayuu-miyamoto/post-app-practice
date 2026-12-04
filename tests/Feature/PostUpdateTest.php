@@ -58,4 +58,19 @@ class PostUpdateTest extends TestCase
         $response->assertSessionHasErrors(['content' => '本文は140文字以内で入力してください']);
         $this->assertSame('元の本文', $this->post->fresh()->content);
     }
+
+    public function test_改行は1文字と数える(): void
+    {
+        // 「あ」138文字 + 改行2つ = 140文字。\r\n を2文字と数えると142文字になってしまう
+        $content = str_repeat('あ', 46)."\r\n".str_repeat('あ', 46)."\r\n".str_repeat('あ', 46);
+
+        $response = $this->actingAs($this->user)->put(route('posts.update', $this->post), [
+            'title' => '新しいタイトル',
+            'content' => $content,
+            'category_id' => $this->category->id,
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $this->assertSame(str_replace("\r\n", "\n", $content), $this->post->fresh()->content);
+    }
 }

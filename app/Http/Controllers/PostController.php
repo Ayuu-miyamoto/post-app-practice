@@ -28,6 +28,11 @@ class PostController extends Controller
     {
         $this->authorize('update', $post);
 
+        // ブラウザは textarea の改行を \r\n で送ってくる。画面の残り文字数と同じく改行を1文字と数えるため、\n にそろえてからチェックする
+        if (is_string($request->input('content'))) {
+            $request->merge(['content' => str_replace("\r\n", "\n", $request->input('content'))]);
+        }
+
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'content' => 'required|string|max:140',
