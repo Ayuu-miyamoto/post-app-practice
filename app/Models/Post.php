@@ -10,6 +10,9 @@ class Post extends Model
 {
     use HasFactory;
 
+    /** 本文の文字数の上限（改行は1文字と数える） */
+    public const CONTENT_MAX_LENGTH = 140;
+
     protected $fillable = [
         'user_id',
         'category_id',

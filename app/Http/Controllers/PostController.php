@@ -35,10 +35,10 @@ class PostController extends Controller
 
         $validated = $request->validate([
             'title' => 'required|string|max:255',
-            'content' => 'required|string|max:140',
+            'content' => 'required|string|max:'.Post::CONTENT_MAX_LENGTH,
             'category_id' => 'required|exists:categories,id',
         ], [
-            'content.max' => '本文は140文字以内で入力してください',
+            'content.max' => '本文は'.Post::CONTENT_MAX_LENGTH.'文字以内で入力してください',
         ]);
 
         $post->update($validated);

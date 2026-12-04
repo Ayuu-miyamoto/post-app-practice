@@ -32,6 +32,15 @@ class PostUpdateTest extends TestCase
         ]);
     }
 
+    public function test_編集画面に本文の残り文字数が出る(): void
+    {
+        // 元の本文「元の本文」は4文字なので残り136字
+        $this->actingAs($this->user)
+            ->get(route('posts.edit', $this->post))
+            ->assertOk()
+            ->assertSee('残り 136 字');
+    }
+
     public function test_本文が140文字なら更新できる(): void
     {
         $content = str_repeat('あ', 140);

@@ -28,6 +28,8 @@
         .btn-secondary:hover { background: #F7F8F9; }
         .btn:focus-visible { outline: 2px solid #E8792B; outline-offset: 2px; }
         .error { color: #D6402C; font-size: 0.83rem; margin-top: 0.3rem; }
+        .counter { color: #5B6570; font-size: 0.8rem; margin-top: 0.3rem; text-align: right; font-variant-numeric: tabular-nums; }
+        .counter.over { color: #D6402C; font-weight: 700; }
     </style>
 </head>
 <body>
@@ -66,7 +68,14 @@
 
                 <div class="form-group">
                     <label for="content">本文</label>
-                    <textarea id="content" name="content" maxlength="140" required>{{ old('content', $post->content) }}</textarea>
+                    @php
+                        $content = old('content', $post->content);
+                        $remaining = \App\Models\Post::CONTENT_MAX_LENGTH - mb_strlen(str_replace("\r\n", "\n", (string) $content));
+                    @endphp
+                    <textarea id="content" name="content" aria-describedby="content-counter" required>{{ $content }}</textarea>
+                    <p id="content-counter" class="counter{{ $remaining < 0 ? ' over' : '' }}" data-max="{{ \App\Models\Post::CONTENT_MAX_LENGTH }}">
+                        {{ $remaining >= 0 ? "残り {$remaining} 字" : abs($remaining).' 字オーバー' }}
+                    </p>
                     @error('content')
                         <p class="error">{{ $message }}</p>
                     @enderror
@@ -79,5 +88,23 @@
             </form>
         </main>
     </div>
+
+    <script>
+        // 本文の残り文字数を入力のたびに更新する。サーバーの数え方（mb_strlen）に合わせて、絵文字も1文字、改行も1文字と数える
+        (() => {
+            const textarea = document.getElementById('content');
+            const counter = document.getElementById('content-counter');
+            const max = Number(counter.dataset.max);
+
+            const update = () => {
+                const remaining = max - Array.from(textarea.value).length;
+                counter.textContent = remaining >= 0 ? `残り ${remaining} 字` : `${-remaining} 字オーバー`;
+                counter.classList.toggle('over', remaining < 0);
+            };
+
+            textarea.addEventListener('input', update);
+            update();
+        })();
+    </script>
 </body>
 </html>
