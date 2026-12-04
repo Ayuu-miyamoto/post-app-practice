@@ -66,7 +66,7 @@
 
                 <div class="form-group">
                     <label for="content">本文</label>
-                    <textarea id="content" name="content" required>{{ old('content', $post->content) }}</textarea>
+                    <textarea id="content" name="content" maxlength="140" required>{{ old('content', $post->content) }}</textarea>
                     @error('content')
                         <p class="error">{{ $message }}</p>
                     @enderror
